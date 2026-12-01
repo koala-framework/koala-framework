@@ -125,7 +125,8 @@ class Kwf_Util_Component
                 if (Kwf_Component_Plugin_Abstract::getInstance($pluginClass, $c->componentId)->isLoggedIn()) continue;
 
                 // backend users may preview protected content, same as in Kwf_Media_Output_Component::isValid()
-                $user = Kwf_Registry::get('userModel')->getAuthedUser();
+                $userModel = Kwf_Registry::get('userModel');
+                $user = $userModel ? $userModel->getAuthedUser() : null;
                 return !Kwf_Registry::get('acl')->isAllowedComponentById($data->componentId, $data->componentClass, $user);
             }
         }
