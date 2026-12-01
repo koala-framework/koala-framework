@@ -20,6 +20,12 @@ class Kwf_Util_Component_LoginPlugin_Test extends Kwc_TestAbstract
         $this->assertFalse(Kwf_Util_Component::isAccessDeniedByLoginPlugin($child));
     }
 
+    public function testLoginFormOfPluginIsAllowed()
+    {
+        $loginForm = $this->_root->getComponentById('root_protectedPage-loginForm');
+        $this->assertFalse(Kwf_Util_Component::isAccessDeniedByLoginPlugin($loginForm));
+    }
+
     public function testProtectedPageIsDenied()
     {
         $page = $this->_root->getComponentById('root_protectedPage');

@@ -101,7 +101,7 @@ class Kwf_Util_Component
         }
         if (!$data) throw new Kwf_Exception_NotFound();
         // the renderer applies the plugins of $data itself, but not the ones of its parents
-        $loginPlugins = (!$data->isPage && $data->parent) ? self::_getLoginPlugins($data->parent) : array();
+        $loginPlugins = self::_getLoginPlugins($data, false);
         if (self::_isAccessDenied($data, $loginPlugins)) {
             throw new Kwf_Exception_AccessDenied();
         }
@@ -128,18 +128,23 @@ class Kwf_Util_Component
      */
     public static function isAccessDeniedByLoginPlugin(Kwf_Component_Data $data)
     {
-        return self::_isAccessDenied($data, self::_getLoginPlugins($data));
+        return self::_isAccessDenied($data, self::_getLoginPlugins($data, true));
     }
 
-    private static function _getLoginPlugins(Kwf_Component_Data $data)
+    private static function _getLoginPlugins(Kwf_Component_Data $data, $includeOwnPlugins)
     {
         $ret = array();
+        $child = null;
         for ($c = $data; $c; $c = $c->isPage ? null : $c->parent) {
-            foreach ($c->getComponent()->getActiveViewPlugins() as $pluginClass) {
-                if (is_instance_of($pluginClass, 'Kwf_Component_Plugin_Interface_Login')) {
+            if ($child || $includeOwnPlugins) {
+                foreach ($c->getComponent()->getActiveViewPlugins() as $pluginClass) {
+                    if (!is_instance_of($pluginClass, 'Kwf_Component_Plugin_Interface_Login')) continue;
+                    // the plugin's own children (like -loginForm) must stay reachable, or nobody could log in
+                    if ($child && $child->generator->getClass() == $pluginClass) continue;
                     $ret[] = Kwf_Component_Plugin_Abstract::getInstance($pluginClass, $c->componentId);
                 }
             }
+            $child = $c;
         }
         return $ret;
     }
