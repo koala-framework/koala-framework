@@ -71,9 +71,13 @@ class Kwc_Form_FrontendFormController extends Kwf_Controller_Action
         $this->view->errorFields = (object)$this->view->errorFields;
     }
 
+    // public frontend controller: the backend component acl doesn't apply, but login plugins do
     protected function _isAllowedComponent()
     {
-        return true;
+        $component = Kwf_Component_Data_Root::getInstance()
+            ->getComponentById((string)$this->_getParam('componentId'), array('ignoreVisible' => true));
+        // a missing component is reported by jsonSaveAction()
+        return !$component || !Kwf_Util_Component::isAccessDeniedByLoginPlugin($component);
     }
 
     protected function _getAuthData()
