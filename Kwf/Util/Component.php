@@ -108,12 +108,18 @@ class Kwf_Util_Component
             $data = Kwf_Component_Data_Root::getInstance()->getPageByUrl($url, null);
         }
         if (!$data) throw new Kwf_Exception_NotFound();
+        // the renderer applies the plugins of $data itself, but not the ones of its parents
+        $loginPlugins = self::_getLoginPlugins($data, false);
+        if (self::_isAccessDenied($data, $loginPlugins)) {
+            throw new Kwf_Exception_AccessDenied();
+        }
         $contentSender = Kwc_Abstract::getSetting($data->componentClass, 'contentSender');
         $contentSender = new $contentSender($data);
         $content = $contentSender->getContent(false);
         $content['contents'] = $content['content'];
         unset($content['content']);
-        if (!isset($content['lifetime'])) $content['lifetime'] = false;
+        // content without dynamic parts gets a public lifetime, a shared cache would serve it to everyone
+        if (!isset($content['lifetime']) || $loginPlugins) $content['lifetime'] = false;
 
         if (isset($_REQUEST['type']) && $_REQUEST['type'] == 'json') {
             $content['contents'] = json_encode(array(
@@ -129,5 +135,46 @@ class Kwf_Util_Component
 
         Kwf_Benchmark::shutDown();
         exit;
+    }
+
+    /**
+     * Checks the login plugins of $data and its parents up to the page containing it.
+     *
+     * Needed wherever a child component is output by its id, as the parents' view plugins don't run then.
+     */
+    public static function isAccessDeniedByLoginPlugin(Kwf_Component_Data $data)
+    {
+        return self::_isAccessDenied($data, self::_getLoginPlugins($data, true));
+    }
+
+    private static function _getLoginPlugins(Kwf_Component_Data $data, $includeOwnPlugins)
+    {
+        $ret = array();
+        $child = null;
+        for ($c = $data; $c; $c = $c->isPage ? null : $c->parent) {
+            if ($child || $includeOwnPlugins) {
+                foreach ($c->getComponent()->getActiveViewPlugins() as $pluginClass) {
+                    if (!is_instance_of($pluginClass, 'Kwf_Component_Plugin_Interface_Login')) continue;
+                    // the plugin's own children (like -loginForm) must stay reachable, or nobody could log in
+                    if ($child && $child->generator->getClass() == $pluginClass) continue;
+                    $ret[] = Kwf_Component_Plugin_Abstract::getInstance($pluginClass, $c->componentId);
+                }
+            }
+            $child = $c;
+        }
+        return $ret;
+    }
+
+    private static function _isAccessDenied(Kwf_Component_Data $data, array $loginPlugins)
+    {
+        foreach ($loginPlugins as $plugin) {
+            if ($plugin->isLoggedIn()) continue;
+
+            // backend users may preview protected content, same as in Kwf_Media_Output_Component::isValid()
+            $userModel = Kwf_Registry::get('userModel');
+            $user = $userModel ? $userModel->getAuthedUser() : null;
+            return !Kwf_Registry::get('acl')->isAllowedComponentById($data->componentId, $data->componentClass, $user);
+        }
+        return false;
     }
 }
