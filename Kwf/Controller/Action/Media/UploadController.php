@@ -102,13 +102,19 @@ class Kwf_Controller_Action_Media_UploadController extends Kwf_Controller_Action
 
     }
 
-    public function previewAction()
+    private function _getUploadRow()
     {
-        if (!$this->_getParam('uploadId')) {
+        $uploadId = $this->_getParam('uploadId');
+        // Kwf_Model_Abstract::getRow() turns an array (uploadId[]=...) into raw SQL where conditions
+        if (!$uploadId || !is_string($uploadId)) {
             throw new Kwf_Exception_NotFound();
         }
-        $fileRow = Kwf_Model_Abstract::getInstance('Kwf_Uploads_Model')
-            ->getRow($this->_getParam('uploadId'));
+        return Kwf_Model_Abstract::getInstance('Kwf_Uploads_Model')->getRow($uploadId);
+    }
+
+    public function previewAction()
+    {
+        $fileRow = $this->_getUploadRow();
         if (!$fileRow) throw new Kwf_Exception_NotFound();
 
         if ($fileRow->getHashKey() != $this->_getParam('hashKey')) {
@@ -143,8 +149,7 @@ class Kwf_Controller_Action_Media_UploadController extends Kwf_Controller_Action
 
     public function downloadAction()
     {
-        $fileRow = Kwf_Model_Abstract::getInstance('Kwf_Uploads_Model')
-            ->getRow($this->_getParam('uploadId'));
+        $fileRow = $this->_getUploadRow();
         if (!$fileRow) throw new Kwf_Exception("Can't find upload");
 
         if ($fileRow->getHashKey() != $this->_getParam('hashKey')) {
@@ -161,8 +166,7 @@ class Kwf_Controller_Action_Media_UploadController extends Kwf_Controller_Action
 
     public function downloadHandyAction()
     {
-        $fileRow = Kwf_Model_Abstract::getInstance('Kwf_Uploads_Model')
-            ->getRow($this->_getParam('uploadId'));
+        $fileRow = $this->_getUploadRow();
         if (!$fileRow) throw new Kwf_Exception("Can't find upload");
 
         if ($fileRow->getHashKey() != $this->_getParam('hashKey')) {
