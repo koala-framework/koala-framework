@@ -21,7 +21,9 @@ class Kwf_Controller_Action_Spam_SetController extends Kwf_Controller_Action
      */
     public static function sendSpammedMail($id, $key, $tranport = null)
     {
-        $row = Kwf_Model_Abstract::getInstance('Kwf_Model_Mail')->getRow($id);
+        // Kwf_Model_Abstract::getRow() turns an array (id[]=...) into raw SQL where conditions
+        if (!is_string($id) && !is_int($id)) return false;
+        $row =Kwf_Model_Abstract::getInstance('Kwf_Model_Mail')->getRow($id);
         if (!$row) return false;
 
         if (Kwf_Util_Check_Spam::getSpamKey($row) != $key) {
