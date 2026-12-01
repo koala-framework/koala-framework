@@ -135,7 +135,7 @@ class Kwf_Util_Component
     {
         $ret = array();
         for ($c = $data; $c; $c = $c->isPage ? null : $c->parent) {
-            foreach (Kwc_Abstract::getSetting($c->componentClass, 'plugins') as $pluginClass) {
+            foreach ($c->getComponent()->getActiveViewPlugins() as $pluginClass) {
                 if (is_instance_of($pluginClass, 'Kwf_Component_Plugin_Interface_Login')) {
                     $ret[] = Kwf_Component_Plugin_Abstract::getInstance($pluginClass, $c->componentId);
                 }
