@@ -46,7 +46,14 @@ class Kwf_Assets_Package_TestPackage extends Kwf_Assets_Package
         $param = explode(':', $parameter);
         $testDependenciesIni = $param[0];
         $rootComponentClass = $param[1];
+        // the constructor turns '_' into '/', so only class-name characters keep the path inside the project
+        if (!preg_match('#^[a-z0-9][a-z0-9_]*$#i', $testDependenciesIni)) {
+            throw new Kwf_Exception_NotFound();
+        }
         if ($rootComponentClass) {
+            if (!Kwf_Loader::isValidClass($rootComponentClass)) {
+                throw new Kwf_Exception_NotFound();
+            }
             Kwf_Component_Data_Root::setComponentClass($rootComponentClass);
         }
         return new $class($testDependenciesIni, $param[2]);

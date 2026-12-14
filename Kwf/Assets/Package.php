@@ -409,6 +409,9 @@ class Kwf_Assets_Package
     {
         $param = explode(':', $parameter);
         $providerList = $param[0];
+        if (!Kwf_Loader::isValidClass($providerList) || !is_instance_of($providerList, 'Kwf_Assets_ProviderList_Abstract')) {
+            throw new Kwf_Exception_NotFound();
+        }
         $ret = new $class(new $providerList, $param[1]);
         return $ret;
     }
