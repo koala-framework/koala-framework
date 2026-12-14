@@ -283,4 +283,29 @@ class Kwf_Model_Db_ModelTest extends Kwf_Test_TestCase
         $row->bar = $value;
         $this->assertSame($value, $row->bar);
     }
+
+    public function testImportArrayWithSiblingsKeepsSerializedValues()
+    {
+        $table = $this->getMock('Kwf_Model_Db_Table',
+            array('select', '_setupMetadata', '_setupPrimaryKey', 'insert', 'fetchRow'),
+            array('db' => new Kwf_Model_Db_TestAdapter()), '', true);
+        $serialized = 'kwfSerialized'.serialize(array('a' => 1));
+        $table->expects($this->once())
+            ->method('insert')
+            ->with($this->callback(function($data) use ($serialized) {
+                return $data['bar'] === $serialized;
+            }))
+            ->will($this->returnValue(1));
+        $table->expects($this->any())
+            ->method('fetchRow')
+            ->will($this->returnValue($table->createRow(array('id' => 1))));
+        $model = new Kwf_Model_Db(array(
+            'table' => $table,
+            'siblingModels' => array(new Kwf_Model_FnF(array(
+                'columns' => array('id', 'baz'),
+                'referenceMap' => array('Master' => array('column' => 'id', 'refModel' => new Kwf_Model_Db(array('table' => $table)))),
+            ))),
+        ));
+        $model->import(Kwf_Model_Abstract::FORMAT_ARRAY, array(array('foo' => 'x', 'bar' => $serialized)));
+    }
 }
