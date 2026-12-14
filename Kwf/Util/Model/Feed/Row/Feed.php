@@ -9,7 +9,11 @@ class Kwf_Util_Model_Feed_Row_Feed extends Kwf_Model_Row_Data_Abstract
         $data['url'] = $config['url'];
         $encoding = false;
 
-        if (substr($data['url'], 0, 7)=='file://' || substr($data['url'], 0, 6)=='php://') {
+        $readLocalFile = substr($data['url'], 0, 7) == 'file://' && $config['model']->isLocalFilesAllowed();
+        if (!$readLocalFile && !preg_match('#^https?://#i', $data['url'])) {
+            throw new Kwf_Exception("Only http and https are allowed as feed url: '$data[url]'");
+        }
+        if ($readLocalFile) {
             $str = file_get_contents($data['url']);
         } else {
             $response = $config['model']->getHttpRequestor()->request($data['url']);
