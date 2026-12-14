@@ -14,6 +14,10 @@ class Kwf_Assets_Loader
 
     public function getFileContents($file)
     {
+        // $file comes unauthenticated from the request uri and is concatenated onto a base path
+        if (preg_match('#(^|/)\.\.(/|$)#', $file)) {
+            throw new Kwf_Assets_NotFoundException("Invalid filename ($file)");
+        }
         $ret = array();
         $checkSourceAccess = false;
         if (substr($file, -4)=='.gif') {
