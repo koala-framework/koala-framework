@@ -368,4 +368,18 @@ class Kwf_Util_Model_Feed_Test extends Kwf_Test_TestCase
         Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_Feeds')
             ->getRow('ftp://example.com/rss.xml');
     }
+
+    public function testErrorDoesNotContainLoadedContent()
+    {
+        foreach (array('no-feed.txt', 'no-feed.xml') as $file) {
+            try {
+                Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_LocalFeeds')
+                    ->getRow('file://'.dirname(__FILE__).'/'.$file);
+                $this->fail("Expected Kwf_Exception for $file");
+            } catch (Kwf_Exception $e) {
+                $this->assertContains("Can't load feed", $e->getMessage());
+                $this->assertNotContains('This file is not a feed', $e->getMessage());
+            }
+        }
+    }
 }

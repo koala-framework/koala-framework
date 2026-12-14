@@ -25,7 +25,6 @@ class Kwf_Util_Model_Feed_Row_Feed extends Kwf_Model_Row_Data_Abstract
         if (!$str) {
             throw new Kwf_Exception("Can't load feed '$data[url]', response is empty");
         }
-        $originalContent = $str;
         $str = trim($str);
 
         if (preg_match('#<?xml[^>]* encoding=["\']([^"\']*)["\']#', $str, $m)) {
@@ -90,14 +89,14 @@ class Kwf_Util_Model_Feed_Row_Feed extends Kwf_Model_Row_Data_Abstract
         libxml_disable_entity_loader($entityLoaderWasDisabled);
 
         if (!$this->_xml) {
-            throw new Kwf_Exception("Can't load feed: '$data[url]' ".$originalContent);
+            throw new Kwf_Exception("Can't load feed: '$data[url]'");
         }
         if ($this->_xml->channel) {
             $data['format'] = self::FORMAT_RSS;
         } else if ($this->_xml->getName() == 'feed') {
             $data['format'] = self::FORMAT_ATOM;
         } else {
-            throw new Kwf_Exception("Can't load feed '$data[url]', unknown format: ".$originalContent);
+            throw new Kwf_Exception("Can't load feed '$data[url]', unknown format");
         }
         $data['encoding'] = $encoding;
         $data['hub'] = null;
