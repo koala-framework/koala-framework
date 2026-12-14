@@ -65,6 +65,9 @@ class Kwf_Assets_Package_LazyLoad extends Kwf_Assets_Package
         if ($providerList == 'Kwf_Assets_ProviderList_Default') {
             return self::getInstance($dependencyName, $loadedDependencies);
         } else {
+            if (!Kwf_Loader::isValidClass($providerList) || !is_instance_of($providerList, 'Kwf_Assets_ProviderList_Abstract')) {
+                throw new Kwf_Exception_NotFound();
+            }
             $providerList = new $providerList();
             return new self($providerList, $dependencyName, $loadedDependencies);
         }

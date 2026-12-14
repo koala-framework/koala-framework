@@ -139,7 +139,7 @@ class Kwf_Assets_Dispatcher
         $language = $param[2];
         $partNumber = $param[3];
         $extension = $param[4];
-        if (!class_exists($dependencyClass)) {
+        if (!Kwf_Loader::isValidClass($dependencyClass)) {
             throw new Kwf_Exception_NotFound();
         }
         if (!is_instance_of($dependencyClass, 'Kwf_Assets_Interface_UrlResolvable')) {
