@@ -275,4 +275,12 @@ class Kwf_Model_Db_ModelTest extends Kwf_Test_TestCase
         $row = $this->_model->createRow();
         $this->assertTrue(isset($row->bar));
     }
+
+    public function testStringWithSerializedPrefixIsNotUnserialized()
+    {
+        $value = 'kwfSerialized'.serialize(new stdClass());
+        $row = $this->_model->createRow();
+        $row->bar = $value;
+        $this->assertSame($value, $row->bar);
+    }
 }
