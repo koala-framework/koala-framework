@@ -6,6 +6,7 @@ class Kwf_Util_Model_Feed_Feeds extends Kwf_Model_Abstract
         'Entries' => 'Kwf_Util_Model_Feed_Entries'
     );
     protected $_defaultEncoding = 'utf-8';
+    protected $_allowLocalFiles = false;
 
     /**
      * @return Kwf_Http_Requestor
@@ -159,5 +160,10 @@ class Kwf_Util_Model_Feed_Feeds extends Kwf_Model_Abstract
     public function setDefaultEncoding($enc)
     {
         $this->_defaultEncoding = $enc;
+    }
+
+    public function isLocalFilesAllowed()
+    {
+        return $this->_allowLocalFiles;
     }
 }
