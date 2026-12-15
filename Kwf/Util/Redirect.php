@@ -5,7 +5,8 @@ class Kwf_Util_Redirect
     {
         $url = (string)$url;
         if (!$url) $url = '/';
-        if (substr($url, 0, 1) !== '/') throw new Kwf_Exception('Invalid Url');
+        // browsers read "//host", "/\host" and "/<tab>/host" as another host
+        if (!preg_match('#^/(?![/\\\\\x00-\x20])#', $url)) throw new Kwf_Exception('Invalid Url');
         header('Location: ' . $url);
         exit;
     }
