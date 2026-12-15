@@ -7,7 +7,7 @@ class Kwf_Util_Model_Feed_Test extends Kwf_Test_TestCase
 {
     public function testRss20()
     {
-        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_Feeds')
+        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_LocalFeeds')
             ->getRow('file://'.dirname(__FILE__).'/rss2.0.xml');
         $this->assertNotNull($feed);
         $this->assertEquals('file://'.dirname(__FILE__).'/rss2.0.xml', $feed->url);
@@ -25,7 +25,7 @@ class Kwf_Util_Model_Feed_Test extends Kwf_Test_TestCase
 
     public function testRss10()
     {
-        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_Feeds')
+        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_LocalFeeds')
             ->getRow('file://'.dirname(__FILE__).'/rss1.0.xml');
         $this->assertNotNull($feed);
         $this->assertEquals('file://'.dirname(__FILE__).'/rss1.0.xml', $feed->url);
@@ -43,7 +43,7 @@ class Kwf_Util_Model_Feed_Test extends Kwf_Test_TestCase
 
     public function testAtom()
     {
-        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_Feeds')
+        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_LocalFeeds')
             ->getRow('file://'.dirname(__FILE__).'/atom.xml');
         $this->assertNotNull($feed);
         $this->assertEquals('file://'.dirname(__FILE__).'/atom.xml', $feed->url);
@@ -61,7 +61,7 @@ class Kwf_Util_Model_Feed_Test extends Kwf_Test_TestCase
 
     public function testBug1()
     {
-        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_Feeds')
+        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_LocalFeeds')
             ->getRow('file://'.dirname(__FILE__).'/bug1.xml');
         $this->assertNotNull($feed);
         $this->assertEquals('file://'.dirname(__FILE__).'/bug1.xml', $feed->url);
@@ -79,7 +79,7 @@ class Kwf_Util_Model_Feed_Test extends Kwf_Test_TestCase
 
     public function testBug2()
     {
-        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_Feeds')
+        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_LocalFeeds')
             ->getRow('file://'.dirname(__FILE__).'/bug2.xml');
         $this->assertNotNull($feed);
         $this->assertEquals('file://'.dirname(__FILE__).'/bug2.xml', $feed->url);
@@ -92,7 +92,7 @@ class Kwf_Util_Model_Feed_Test extends Kwf_Test_TestCase
     }
     public function testBug3()
     {
-        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_Feeds')
+        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_LocalFeeds')
             ->getRow('file://'.dirname(__FILE__).'/bug3.xml');
 
         $entries = $feed->getChildRows('Entries');
@@ -205,7 +205,7 @@ class Kwf_Util_Model_Feed_Test extends Kwf_Test_TestCase
     public function testLarge()
     {
         $this->assertEquals(120, substr_count(file_get_contents(dirname(__FILE__).'/large.xml'), '<item>'));
-        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_Feeds')
+        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_LocalFeeds')
             ->getRow('file://'.dirname(__FILE__).'/large.xml');
         $this->assertNotNull($feed);
 
@@ -215,7 +215,7 @@ class Kwf_Util_Model_Feed_Test extends Kwf_Test_TestCase
 
     public function testLargeWithLimit()
     {
-        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_Feeds')
+        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_LocalFeeds')
             ->getRow('file://'.dirname(__FILE__).'/large.xml');
         $this->assertNotNull($feed);
 
@@ -234,14 +234,14 @@ class Kwf_Util_Model_Feed_Test extends Kwf_Test_TestCase
 
     public function testRss20Hub()
     {
-        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_Feeds')
+        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_LocalFeeds')
             ->getRow('file://'.dirname(__FILE__).'/rss2.0-with-hub.xml');
         $this->assertEquals('http://pubsubhubbub.appspot.com', $feed->hub);
     }
 
     public function testRss20WithoutLinkButGuid()
     {
-        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_Feeds')
+        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_LocalFeeds')
             ->getRow('file://'.dirname(__FILE__).'/rss20-without-link-but-guid.xml');
         $this->assertEquals('http://click.linksynergy.com/fs-bin/click?id=u3By/Cu91nQ$offerid=57302.10000557$type=3&subid=0', $feed->link);
 
@@ -332,9 +332,54 @@ class Kwf_Util_Model_Feed_Test extends Kwf_Test_TestCase
 
     public function testBug4()
     {
-        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_Feeds')
+        $feed = Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_LocalFeeds')
             ->getRow('file://'.dirname(__FILE__).'/bug4.xml');
 
         $entries = $feed->getChildRows('Entries');
         $this->assertEquals(25, count($entries));
-    }}
+    }
+
+    /**
+     * @expectedException Kwf_Exception
+     * @expectedExceptionMessage Only http and https are allowed as feed url
+     */
+    public function testLocalFileIsRejectedByDefault()
+    {
+        Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_Feeds')
+            ->getRow('file://'.dirname(__FILE__).'/rss2.0.xml');
+    }
+
+    /**
+     * @expectedException Kwf_Exception
+     * @expectedExceptionMessage Only http and https are allowed as feed url
+     */
+    public function testPhpWrapperIsRejectedEvenIfLocalFilesAreAllowed()
+    {
+        Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_LocalFeeds')
+            ->getRow('php://filter/read=string.rot13|string.rot13/resource='.dirname(__FILE__).'/rss2.0.xml');
+    }
+
+    /**
+     * @expectedException Kwf_Exception
+     * @expectedExceptionMessage Only http and https are allowed as feed url
+     */
+    public function testOnlyHttpAndHttpsAreAllowed()
+    {
+        Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_Feeds')
+            ->getRow('ftp://example.com/rss.xml');
+    }
+
+    public function testErrorDoesNotContainLoadedContent()
+    {
+        foreach (array('no-feed.txt', 'no-feed.xml') as $file) {
+            try {
+                Kwf_Model_Abstract::getInstance('Kwf_Util_Model_Feed_LocalFeeds')
+                    ->getRow('file://'.dirname(__FILE__).'/'.$file);
+                $this->fail("Expected Kwf_Exception for $file");
+            } catch (Kwf_Exception $e) {
+                $this->assertContains("Can't load feed", $e->getMessage());
+                $this->assertNotContains('This file is not a feed', $e->getMessage());
+            }
+        }
+    }
+}
