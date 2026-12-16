@@ -14,9 +14,15 @@ class Kwf_Assets_Loader
         if (strpos($url, '?') !== false) {
             $url = substr($url, 0, strpos($url, '?'));
         }
+        $file = substr($url, 8);
+        // $file comes unauthenticated from the request uri; Kwf_Assets_Dependencies::getAssetPath()
+        // returns existing absolute paths as they are and appends relative ones to a base path
+        if (substr($file, 0, 1) == '/' || preg_match('#(^|/)\.\.(/|$)#', $file)) {
+            throw new Kwf_Exception_NotFound();
+        }
         try {
             $l = new self();
-            $out = $l->getFileContents(substr($url, 8));
+            $out = $l->getFileContents($file);
             Kwf_Media_Output::output($out);
         } catch (Kwf_Assets_NotFoundException $e) {
             throw new Kwf_Exception_NotFound();
