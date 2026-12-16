@@ -51,7 +51,8 @@ class Kwf_Model_Db_Row extends Kwf_Model_Row_Abstract
     {
         $n = $this->_transformColumnName($name);
         if (isset($this->_row->$n)) {
-            if (is_array($value) || is_object($value)) {
+            // Strings with the prefix are serialized too, otherwise __get would unserialize user input (object injection)
+            if (is_array($value) || is_object($value) || (is_string($value) && substr($value, 0, 13) == 'kwfSerialized')) {
                 $value = 'kwfSerialized'.serialize($value);
             }
             // scheis php... bei $this->$name sucht er nur nach einem property

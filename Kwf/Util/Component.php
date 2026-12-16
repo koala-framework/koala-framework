@@ -102,4 +102,30 @@ class Kwf_Util_Component
         Kwf_Benchmark::shutDown();
         exit;
     }
+
+    /**
+     * Checks the login plugins of $data and its parents up to the page containing it.
+     *
+     * Needed wherever a child component is output by its id, as the parents' view plugins don't run then.
+     */
+    public static function isAccessDeniedByLoginPlugin(Kwf_Component_Data $data)
+    {
+        $child = null;
+        for ($c = $data; $c; $c = $c->isPage ? null : $c->parent) {
+            foreach (Kwc_Abstract::getSetting($c->componentClass, 'plugins') as $pluginClass) {
+                if (!is_instance_of($pluginClass, 'Kwf_Component_Plugin_Interface_Login')) continue;
+                // the plugin's own children (like -loginForm) must stay reachable, or nobody could log in
+                if ($child && $child->generator->getClass() == $pluginClass) continue;
+                $plugin = new $pluginClass($c->componentId);
+                if ($plugin->isLoggedIn()) continue;
+
+                // backend users may preview protected content, same as in Kwc_Basic_DownloadTag_Component::isValidMediaOutput()
+                $userModel = Kwf_Registry::get('userModel');
+                $user = $userModel ? $userModel->getAuthedUser() : null;
+                return !Kwf_Registry::get('acl')->isAllowedComponentById($data->componentId, $data->componentClass, $user);
+            }
+            $child = $c;
+        }
+        return false;
+    }
 }
