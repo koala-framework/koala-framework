@@ -14,8 +14,9 @@ class Kwf_Assets_Loader
 
     public function getFileContents($file, $language = null)
     {
-        // $file comes unauthenticated from the request uri and is concatenated onto a base path
-        if (preg_match('#(^|/)\.\.(/|$)#', $file)) {
+        // $file comes unauthenticated from the request uri; Kwf_Assets_Dependency_File::getAbsoluteFileName()
+        // returns existing absolute paths as they are and appends relative ones to a base path
+        if (substr($file, 0, 1) == '/' || preg_match('#(^|/)\.\.(/|$)#', $file)) {
             throw new Kwf_Assets_NotFoundException("Invalid filename ($file)");
         }
         $ret = array();
