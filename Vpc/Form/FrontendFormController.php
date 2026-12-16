@@ -46,8 +46,12 @@ class Vpc_Form_FrontendFormController extends Vps_Controller_Action_Auto_Form
         }
     }
 
+    // public frontend controller: the backend component acl doesn't apply, but login plugins do
     protected function _isAllowedComponent()
     {
-        return true;
+        $component = Vps_Component_Data_Root::getInstance()
+            ->getComponentById((string)$this->_getParam('componentId'), array('ignoreVisible' => true));
+        // a missing component is reported by jsonSaveAction()
+        return !$component || !Vps_Util_Component::isAccessDeniedByLoginPlugin($component);
     }
 }

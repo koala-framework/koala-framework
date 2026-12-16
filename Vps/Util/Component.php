@@ -48,4 +48,30 @@ class Vps_Util_Component
 
         return $new;
     }
+
+    /**
+     * Checks the login plugins of $data and its parents up to the page containing it.
+     *
+     * Needed wherever a child component is output by its id, as the parents' view plugins don't run then.
+     */
+    public static function isAccessDeniedByLoginPlugin(Vps_Component_Data $data)
+    {
+        $child = null;
+        for ($c = $data; $c; $c = $c->isPage ? null : $c->parent) {
+            foreach (Vpc_Abstract::getSetting($c->componentClass, 'plugins') as $pluginClass) {
+                if (!is_instance_of($pluginClass, 'Vps_Component_Plugin_Interface_Login')) continue;
+                // the plugin's own children (like -loginForm) must stay reachable, or nobody could log in
+                if ($child && $child->generator->getClass() == $pluginClass) continue;
+                $plugin = new $pluginClass($c->componentId);
+                if ($plugin->isLoggedIn()) continue;
+
+                // backend users may preview protected content, same as in Vpc_Basic_DownloadTag_Component::isValidMediaOutput()
+                $userModel = Vps_Registry::get('userModel');
+                $user = $userModel ? $userModel->getAuthedUser() : null;
+                return !Vps_Registry::get('acl')->isAllowedComponentById($data->componentId, $data->componentClass, $user);
+            }
+            $child = $c;
+        }
+        return false;
+    }
 }
