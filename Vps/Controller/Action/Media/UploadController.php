@@ -67,13 +67,22 @@ class Vps_Controller_Action_Media_UploadController extends Vps_Controller_Action
 
     }
 
+    private function _getUploadRow()
+    {
+        $uploadId = $this->_getParam('uploadId');
+        // Vps_Model_Abstract::getRow() turns an array (uploadId[]=...) into raw SQL where conditions
+        if (!$uploadId || !is_string($uploadId)) {
+            throw new Vps_Exception_NotFound();
+        }
+        return Vps_Model_Abstract::getInstance('Vps_Uploads_Model')->getRow($uploadId);
+    }
+
     public function previewAction()
     {
         if (md5($this->_getParam('uploadId').Vps_Uploads_Row::HASH_KEY) != $this->_getParam('hashKey')) {
            throw new Vps_Exception_AccessDenied();
         }
-        $fileRow = Vps_Model_Abstract::getInstance('Vps_Uploads_Model')
-            ->getRow($this->_getParam('uploadId'));
+        $fileRow = $this->_getUploadRow();
 
 
         if (!$fileRow) throw new Vps_Exception("Can't find upload");
@@ -110,8 +119,7 @@ class Vps_Controller_Action_Media_UploadController extends Vps_Controller_Action
         if (md5($this->_getParam('uploadId').Vps_Uploads_Row::HASH_KEY) != $this->_getParam('hashKey')) {
             throw new Vps_Exception_AccessDenied();
         }
-        $fileRow = Vps_Model_Abstract::getInstance('Vps_Uploads_Model')
-            ->getRow($this->_getParam('uploadId'));
+        $fileRow = $this->_getUploadRow();
         if (!$fileRow) throw new Vps_Exception("Can't find upload");
 
         $source = $fileRow->getFileSource();
