@@ -16,6 +16,11 @@ class Vps_Assets_Loader
             if (strpos($url, '?') !== false) {
                 $url = substr($url, 0, strpos($url, '?'));
             }
+            // $url comes unauthenticated from the request uri; Vps_Assets_Dependencies::getAssetPath()
+            // returns existing absolute paths as they are and appends relative ones to a base path
+            if (substr($url, 0, 1) == '/' || preg_match('#(^|/)\.\.(/|$)#', $url)) {
+                throw new Vps_Exception_NotFound();
+            }
 
             try {
                 $l = new self();
