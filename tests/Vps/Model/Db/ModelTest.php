@@ -275,4 +275,12 @@ class Vps_Model_Db_ModelTest extends Vps_Test_TestCase
         $row = $this->_model->createRow();
         $this->assertTrue(isset($row->bar));
     }
+
+    public function testStringWithSerializedPrefixIsNotUnserialized()
+    {
+        $value = 'vpsSerialized'.serialize(new stdClass());
+        $row = $this->_model->createRow();
+        $row->bar = $value;
+        $this->assertSame($value, $row->bar);
+    }
 }
