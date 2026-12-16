@@ -89,10 +89,19 @@ class Kwc_Directories_List_ViewAjax_ViewController extends Kwf_Controller_Action
         return $ret;
     }
 
-    //TODO implement correctly?
-    //eventually on a per-detail level
+    // public frontend controller: the backend component acl doesn't apply, but login plugins do
     protected function _isAllowedComponent()
     {
+        $componentIds = array($this->_getParam('componentId'));
+        if ($this->_getParam('filterComponentId')) {
+            $componentIds[] = $this->_getParam('filterComponentId');
+        }
+        foreach ($componentIds as $componentId) {
+            $c = Kwf_Component_Data_Root::getInstance()->getComponentById($componentId);
+            if (!$c || Kwf_Util_Component::isAccessDeniedByLoginPlugin($c)) {
+                return false;
+            }
+        }
         return true;
     }
 

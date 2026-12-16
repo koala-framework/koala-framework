@@ -14,8 +14,10 @@ class Kwc_Abstract_Image_PreviewController extends Kwf_Controller_Action
     {
         $previewWidth = 390;
         $previewHeight = 184;
-        $fileRow = Kwf_Model_Abstract::getInstance('Kwf_Uploads_Model')
-            ->getRow($this->_getParam('uploadId'));
+        $uploadId = $this->_getParam('uploadId');
+        // Kwf_Model_Abstract::getRow() turns an array (uploadId[]=...) into raw SQL where conditions
+        if (!$uploadId || !is_string($uploadId)) throw new Kwf_Exception_NotFound();
+        $fileRow = Kwf_Model_Abstract::getInstance('Kwf_Uploads_Model')->getRow($uploadId);
         if (!$fileRow) throw new Kwf_Exception("Can't find upload");
 
         if ($fileRow->getHashKey() != $this->_getParam('hashKey')) {

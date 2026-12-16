@@ -1300,6 +1300,12 @@ class Kwf_Model_Db extends Kwf_Model_Abstract
                 throw new Kwf_Exception_NotYetImplemented("import options together with siblingModels are not yet implemented");
             }
             foreach ($data as $r) {
+                foreach ($r as $k => $v) {
+                    // export() returns raw column values; Kwf_Model_Db_Row::__set would serialize these a second time
+                    if (is_string($v) && substr($v, 0, 13) == 'kwfSerialized') {
+                        $r[$k] = unserialize(substr($v, 13));
+                    }
+                }
                 $this->createRow($r)->save();
             }
             return;
