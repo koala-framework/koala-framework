@@ -51,6 +51,10 @@ class Kwf_Assets_Dispatcher
             $dependencyParams = $param[1];
             $language = $param[2];
             $extension = $param[3];
+            // is_instance_of() autoloads the class, turning '_' into '/'
+            if (!Kwf_Loader::isValidClass($dependencyClass)) {
+                throw new Kwf_Exception_NotFound();
+            }
             if (!is_instance_of($dependencyClass, 'Kwf_Assets_Interface_UrlResolvable')) {
                 throw new Kwf_Exception("invalid dependency class");
             }
