@@ -1015,6 +1015,12 @@ class Vps_Model_Db extends Vps_Model_Abstract
                 throw new Vps_Exception_NotYetImplemented("import options together with siblingModels are not yet implemented");
             }
             foreach ($data as $r) {
+                foreach ($r as $k => $v) {
+                    // export() returns raw column values; Vps_Model_Db_Row::__set would serialize these a second time
+                    if (is_string($v) && substr($v, 0, 13) == 'vpsSerialized') {
+                        $r[$k] = unserialize(substr($v, 13));
+                    }
+                }
                 $this->createRow($r)->save();
             }
             return;

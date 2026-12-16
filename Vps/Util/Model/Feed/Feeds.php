@@ -6,6 +6,7 @@ class Vps_Util_Model_Feed_Feeds extends Vps_Model_Abstract
         'Entries' => 'Vps_Util_Model_Feed_Entries'
     );
     protected $_defaultEncoding = 'utf-8';
+    protected $_allowLocalFiles = false;
 
     /**
      * @return Vps_Http_Requestor
@@ -152,5 +153,10 @@ class Vps_Util_Model_Feed_Feeds extends Vps_Model_Abstract
     public function setDefaultEncoding($enc)
     {
         $this->_defaultEncoding = $enc;
+    }
+
+    public function isLocalFilesAllowed()
+    {
+        return $this->_allowLocalFiles;
     }
 }

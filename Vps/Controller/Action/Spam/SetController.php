@@ -21,6 +21,8 @@ class Vps_Controller_Action_Spam_SetController extends Vps_Controller_Action
      */
     public static function sendSpammedMail($id, $key)
     {
+        // Vps_Model_Abstract::getRow() turns an array (id[]=...) into raw SQL where conditions
+        if (!is_string($id) && !is_int($id)) return false;
         $row = Vps_Model_Abstract::getInstance('Vps_Model_Mail')->getRow($id);
         if (!$row) return false;
 
