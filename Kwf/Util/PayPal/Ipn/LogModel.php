@@ -38,7 +38,7 @@ class Kwf_Util_PayPal_Ipn_LogModel extends Kwf_Model_Db
             if (!$c) {
                 throw new Kwf_Exception("Invalid kwfProcessIpnEntry: can't base64_decode");
             }
-            if (substr(Kwf_Util_Hash::hash($c), 0, 10) != $hash) {
+            if (substr(Kwf_Util_Hash::hash($c), 0, 10) !== $hash) {
                 throw new Kwf_Exception("Invalid kwfProcessIpnEntry: hash not correct");
             }
             $c = @unserialize($c);
