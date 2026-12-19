@@ -41,7 +41,12 @@ class Kwf_Util_PayPal_Ipn_LogModel extends Kwf_Model_Db
             if (substr(Kwf_Util_Hash::hash($c), 0, 10) !== $hash) {
                 throw new Kwf_Exception("Invalid kwfProcessIpnEntry: hash not correct");
             }
-            $c = @unserialize($c);
+            // unserialize() accepts options only since PHP 7.0, older versions fail when they get them
+            if (PHP_VERSION_ID >= 70000) {
+                $c = @unserialize($c, array('allowed_classes' => false));
+            } else {
+                $c = @unserialize($c);
+            }
             if (!$c) {
                 throw new Kwf_Exception("Invalid kwfProcessIpnEntry: can't unserialize");
             }
