@@ -43,7 +43,7 @@ class Kwf_Cache_Backend_Apc extends Zend_Cache_Backend_Apc
         $id = $this->_processId($id);
         if (php_sapi_name() == 'cli') {
             $lifetime = $this->getLifetime($specificLifetime);
-            Kwf_Util_Apc::callSaveCacheByCli(array('id' => $id, 'data' => serialize(array($data, time(), $lifetime))));
+            Kwf_Util_Apc::callSaveCacheByCli(array('id' => $id, 'data' => $data, 'time' => time(), 'lifetime' => $lifetime));
         }
         parent::save($data, $id, $tags, $specificLifetime);
         return true; //silently ignore apc_store returning false
