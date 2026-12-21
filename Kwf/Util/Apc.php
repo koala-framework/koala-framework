@@ -6,10 +6,13 @@ class Kwf_Util_Apc
     public static function getHttpPassword()
     {
         $file = 'cache/apcutilspass';
-        if (!file_exists($file)) {
-            file_put_contents($file, time().rand(100000, 1000000));
+        $ret = file_exists($file) ? file_get_contents($file) : '';
+        // a shorter password was written by an older version as time().rand(), which can be guessed
+        if (strlen($ret) < 64) {
+            $ret = bin2hex(function_exists('random_bytes') ? random_bytes(32) : openssl_random_pseudo_bytes(32));
+            file_put_contents($file, $ret);
         }
-        return file_get_contents($file);
+        return $ret;
     }
 
     public static function callClearCacheByCli($params)
@@ -75,7 +78,7 @@ class Kwf_Util_Apc
         if (empty($_SERVER['PHP_AUTH_USER']) ||
             empty($_SERVER['PHP_AUTH_PW']) ||
             $_SERVER['PHP_AUTH_USER']!='apcutils' ||
-            $_SERVER['PHP_AUTH_PW']!=self::getHttpPassword())
+            $_SERVER['PHP_AUTH_PW']!==self::getHttpPassword())
         {
             header('WWW-Authenticate: Basic realm="APC Utils"');
             throw new Kwf_Exception_AccessDenied();
