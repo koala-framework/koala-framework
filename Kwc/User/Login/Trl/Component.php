@@ -15,7 +15,10 @@ class Kwc_User_Login_Trl_Component extends Kwc_Abstract_Composite_Trl_Component
 
     protected function _getUrlForRedirect($postData, $user)
     {
-        if (!empty($postData['redirect']) && substr($postData['redirect'], 0, 1) == '/') {
+        // browsers read "//host", "/\host" and "/<tab>/host" as another host
+        if (!empty($postData['redirect']) && is_string($postData['redirect'])
+            && preg_match('#^/(?![/\\\\\x00-\x20])#', $postData['redirect'])
+        ) {
             $url = $postData['redirect'];
         } else {
             $url = Kwf_Component_Data_Root::getInstance()
