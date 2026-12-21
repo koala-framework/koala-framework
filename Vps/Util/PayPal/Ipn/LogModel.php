@@ -39,10 +39,15 @@ class Vps_Util_PayPal_Ipn_LogModel extends Vps_Model_Db
             if (!$c) {
                 throw new Vps_Exception("Invalid vpsProcessIpnEntry: can't base64_decode");
             }
-            if (substr(md5($c.Vps_Util_PayPal_Ipn_LogModel::HASH_CODE), 0, 10) != $hash) {
+            if (substr(md5($c.Vps_Util_PayPal_Ipn_LogModel::HASH_CODE), 0, 10) !== $hash) {
                 throw new Vps_Exception("Invalid vpsProcessIpnEntry: hash not correct");
             }
-            $c = @unserialize($c);
+            // unserialize() accepts options only since PHP 7.0, older versions fail when they get them
+            if (PHP_VERSION_ID >= 70000) {
+                $c = @unserialize($c, array('allowed_classes' => false));
+            } else {
+                $c = @unserialize($c);
+            }
             if (!$c) {
                 throw new Vps_Exception("Invalid vpsProcessIpnEntry: can't unserialize");
             }
