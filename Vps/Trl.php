@@ -208,7 +208,7 @@ class Vps_Trl
 
         if (preg_match_all('/\*trlserialized-(.+?)-trlserialized\*/m', $trlStaticData, $matches, PREG_SET_ORDER)) {
             foreach ($matches as $k => $match) {
-                $trlStaticData = unserialize($match[1]);
+                $trlStaticData = self::_unserializeTrlStaticData($match[1]);
                 if (strtolower(substr($trlStaticData['type'], -3)) == 'vps') {
                     $trlStaticData['type'] = substr($trlStaticData['type'], 0, -3);
                     $source = Vps_Trl::SOURCE_VPS;
@@ -228,6 +228,27 @@ class Vps_Trl
         }
 
         return $ret;
+    }
+
+    // The marker can come from content an editor saved, so its data is untrusted
+    private static function _unserializeTrlStaticData($serialized)
+    {
+        if (PHP_VERSION_ID >= 70000) {
+            $data = unserialize($serialized, array('allowed_classes' => false));
+        } else if (preg_match('/(^|[;{}])[OCE]:[+-]?\d+:"/i', $serialized)) {
+            // PHP 5 has no allowed_classes, so reject anything that looks like an object
+            $data = false;
+        } else {
+            $data = unserialize($serialized);
+        }
+        if (!is_array($data)
+            || !isset($data['type']) || !is_string($data['type'])
+            || !preg_match('/^trlc?p?(vps)?$/i', $data['type'])
+            || !isset($data['args']) || !is_array($data['args'])
+        ) {
+            throw new Vps_Exception('Invalid trlStatic data');
+        }
+        return $data;
     }
 
     public function trl($string, $params, $source, $language = null)
