@@ -12,9 +12,7 @@ class Kwc_User_Activate_Form_Success_Component extends Kwc_Form_Success_Componen
     {
         $ret = parent::getTemplateVars($renderer);
         $redirectUrl = '/';
-        if (isset($_REQUEST['redirect']) && $_REQUEST['redirect']
-            && substr($_REQUEST['redirect'], 0, strlen(Kwf_Setup::getBaseUrl())+1) === Kwf_Setup::getBaseUrl().'/'
-        ) {
+        if (isset($_REQUEST['redirect']) && Kwf_Util_Redirect::isLocalUrl($_REQUEST['redirect'])) {
             $redirectUrl = $_REQUEST['redirect'];
         }
         $ret['config'] = array(
