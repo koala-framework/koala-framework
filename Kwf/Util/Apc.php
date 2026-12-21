@@ -8,13 +8,15 @@ class Kwf_Util_Apc
         if ($ret = Kwf_Config::getValue('apcUtilsPass')) {
             //optional, required if multiple webservers
             return $ret;
-        } else {
-            $file = 'cache/apcutilspass';
-            if (!file_exists($file)) {
-                file_put_contents($file, time().rand(100000, 1000000));
-            }
-            return file_get_contents($file);
         }
+        $file = 'cache/apcutilspass';
+        $ret = file_exists($file) ? file_get_contents($file) : '';
+        // a shorter password was written by an older version as time().rand(), which can be guessed
+        if (strlen($ret) < 64) {
+            $ret = bin2hex(function_exists('random_bytes') ? random_bytes(32) : openssl_random_pseudo_bytes(32));
+            file_put_contents($file, $ret);
+        }
+        return $ret;
     }
 
     public static function callClearCacheByCli($params, $options = array())
@@ -154,7 +156,7 @@ class Kwf_Util_Apc
 
     public static function dispatchUtils()
     {
-        if ($_POST['password']!=self::_getHttpPassword()) {
+        if (!isset($_POST['password']) || $_POST['password'] !== self::_getHttpPassword()) {
             throw new Kwf_Exception_AccessDenied();
         }
 
