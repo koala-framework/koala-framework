@@ -226,8 +226,8 @@ class Kwf_Util_Apc
             echo 'OK '.round((microtime(true)-$s)*1000).' ms';
             exit;
         } else if (substr($uri, 0, 24) == '/kwf/util/apc/save-cache') {
-            $data = unserialize($_REQUEST['data']);
-            if (apc_store($_REQUEST['id'], $data)) {
+            $lifetime = isset($_POST['lifetime']) ? (int)$_POST['lifetime'] : null;
+            if (apc_store($_POST['id'], array($_POST['data'], (int)$_POST['time'], $lifetime))) {
                 echo 'OK';
             } else {
                 echo 'ERROR';
