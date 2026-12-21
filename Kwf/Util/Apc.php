@@ -8,13 +8,15 @@ class Kwf_Util_Apc
         if ($ret = Kwf_Config::getValue('apcUtilsPass')) {
             //optional, required if multiple webservers
             return $ret;
-        } else {
-            $file = 'cache/apcutilspass';
-            if (!file_exists($file)) {
-                file_put_contents($file, time().rand(100000, 1000000));
-            }
-            return file_get_contents($file);
         }
+        $file = 'cache/apcutilspass';
+        $ret = file_exists($file) ? file_get_contents($file) : '';
+        // a shorter password was written by an older version as time().rand(), which can be guessed
+        if (strlen($ret) < 64) {
+            $ret = bin2hex(function_exists('random_bytes') ? random_bytes(32) : openssl_random_pseudo_bytes(32));
+            file_put_contents($file, $ret);
+        }
+        return $ret;
     }
 
     public static function isAvailable()
@@ -171,7 +173,7 @@ class Kwf_Util_Apc
 
     public static function dispatchUtils()
     {
-        if ($_POST['password']!=self::_getHttpPassword()) {
+        if (!isset($_POST['password']) || $_POST['password'] !== self::_getHttpPassword()) {
             throw new Kwf_Exception_AccessDenied();
         }
 
@@ -226,8 +228,8 @@ class Kwf_Util_Apc
             echo 'OK '.round((microtime(true)-$s)*1000).' ms';
             exit;
         } else if (substr($uri, 0, 24) == '/kwf/util/apc/save-cache') {
-            $data = unserialize($_REQUEST['data']);
-            if (apc_store($_REQUEST['id'], $data)) {
+            $lifetime = isset($_POST['lifetime']) ? (int)$_POST['lifetime'] : null;
+            if (apc_store($_POST['id'], array($_POST['data'], (int)$_POST['time'], $lifetime))) {
                 echo 'OK';
             } else {
                 echo 'ERROR';
