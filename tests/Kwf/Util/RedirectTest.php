@@ -22,4 +22,22 @@ class Kwf_Util_RedirectTest extends PHPUnit_Framework_TestCase
     {
         Kwf_Util_Redirect::redirect($url);
     }
+
+    /**
+     * @dataProvider offSiteUrls
+     */
+    public function testOffSiteUrlIsNotLocal($url)
+    {
+        $this->assertFalse(Kwf_Util_Redirect::isLocalUrl($url));
+    }
+
+    public function testLocalUrlIsLocal()
+    {
+        $this->assertTrue(Kwf_Util_Redirect::isLocalUrl('/foo?bar=1'));
+    }
+
+    public function testNonStringIsNotLocal()
+    {
+        $this->assertFalse(Kwf_Util_Redirect::isLocalUrl(array('/foo')));
+    }
 }
