@@ -39,6 +39,16 @@ class Kwf_Srpc_Server
         return $this->_handler;
     }
 
+    protected function _unserializeRequestParam($value)
+    {
+        // allowed_classes needs PHP 7, so reject every object token (O, C, E and PHP 5's lowercase o) up front;
+        // a string value that contains such a token also gets rejected
+        if (!is_string($value) || preg_match('/(^|[;{}])[oce]:/i', $value)) {
+            throw new Kwf_Srpc_Exception("Srpc request params must be serialized data without objects");
+        }
+        return unserialize($value);
+    }
+
     public function handle($method = null, $arguments = null, $extraParams = null)
     {
         try {
@@ -46,10 +56,10 @@ class Kwf_Srpc_Server
                 $method = $_REQUEST['method'];
             }
             if (is_null($arguments) && isset($_REQUEST['arguments']) && !is_null($_REQUEST['arguments'])) {
-                $arguments = unserialize($_REQUEST['arguments']);
+                $arguments = $this->_unserializeRequestParam($_REQUEST['arguments']);
             }
             if (is_null($extraParams) && isset($_REQUEST['extraParams']) && !is_null($_REQUEST['extraParams'])) {
-                $extraParams = unserialize($_REQUEST['extraParams']);
+                $extraParams = $this->_unserializeRequestParam($_REQUEST['extraParams']);
             }
             if (is_null($arguments)) {
                 $arguments = array();
