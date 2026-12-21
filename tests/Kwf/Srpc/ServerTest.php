@@ -75,4 +75,36 @@ class Kwf_Srpc_ServerTest extends Kwf_Test_TestCase
 
         $this->assertEquals(serialize(array('id' => 3, 'name' => 'Hans')), $result);
     }
+
+    public function testRejectsObjectsInRequestParams()
+    {
+        $payloads = array(
+            array('arguments' => serialize(array(new stdClass()))),
+            array('arguments' => 'a:1:{i:0;O:+8:"stdClass":0:{}}'),
+            array('arguments' => serialize(array(3)), 'extraParams' => serialize(array('x' => new ArrayObject()))),
+        );
+        foreach ($payloads as $request) {
+            $_REQUEST = $request;
+            $srv = new Kwf_Srpc_Server(array(
+                'handler' => new Kwf_Srpc_TestClasses_Handler(),
+                'returnResponse' => true
+            ));
+            $response = $srv->handle('getRow');
+            $this->assertContains('Srpc request params must be serialized data without objects', $response);
+        }
+        $_REQUEST = array();
+    }
+
+    public function testHandleRequestParams()
+    {
+        $_REQUEST = array('method' => 'getRow', 'arguments' => serialize(array(3)));
+        $srv = new Kwf_Srpc_Server(array(
+            'handler' => new Kwf_Srpc_TestClasses_Handler(),
+            'returnResponse' => true
+        ));
+        $result = $srv->handle();
+        $_REQUEST = array();
+
+        $this->assertEquals(serialize(array('id' => 3, 'name' => 'Hans')), $result);
+    }
 }
