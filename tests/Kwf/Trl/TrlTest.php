@@ -389,4 +389,16 @@ class Kwf_Trl_TrlTest extends Kwf_Test_TestCase
 
     }
 
+    public function testTrlStaticExecuteRejectsObject()
+    {
+        $this->setExpectedException('Kwf_Exception');
+        $this->_trlObject->trlStaticExecute('*trlserialized-'.serialize(new stdClass()).'-trlserialized*');
+    }
+
+    public function testTrlStaticExecuteRejectsUnknownType()
+    {
+        $this->setExpectedException('Kwf_Exception');
+        $data = serialize(array('type' => 'setLanguages', 'args' => array(array())));
+        $this->_trlObject->trlStaticExecute('*trlserialized-'.$data.'-trlserialized*');
+    }
 }
