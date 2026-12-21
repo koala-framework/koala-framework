@@ -23,7 +23,10 @@ class Kwc_User_Login_Form_Success_Component extends Kwc_Form_Success_Component
 
     protected function _getRedirectToPage()
     {
-        if (!empty($_REQUEST['redirect']) && substr($_REQUEST['redirect'], 0, 1) == '/') {
+        // browsers read "//host", "/\host" and "/<tab>/host" as another host
+        if (!empty($_REQUEST['redirect']) && is_string($_REQUEST['redirect'])
+            && preg_match('#^/(?![/\\\\\x00-\x20])#', $_REQUEST['redirect'])
+        ) {
             return $_REQUEST['redirect'];
         }
         if (is_instance_of($this->getData()->getPage()->componentClass, 'Kwc_User_Login_Component') || is_instance_of($this->getData()->getPage()->componentClass, 'Kwc_User_Login_Trl_Component')) {
